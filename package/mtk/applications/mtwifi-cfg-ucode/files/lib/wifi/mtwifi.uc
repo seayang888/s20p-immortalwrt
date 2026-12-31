@@ -44,11 +44,11 @@ let all_devnames = l1.list();
 // helper to set default settings by band
 function get_band_defaults(band) {
     if (band == "2g") {
-        return { htmode: "HE40", htbsscoex: 1, ssid: "OpenWrt" };
+        return { htmode: "HE40", htbsscoex: 1, ssid: "ImmortalWrt-2.4G" };
     } else if (band == "5g") {
-        return { htmode: "HE160", htbsscoex: 0, ssid: "OpenWrt" };
+        return { htmode: "HE160", htbsscoex: 0, ssid: "ImmortalWrt-5G" };
     } else {
-        return { htmode: "HE160", htbsscoex: 0, ssid: "OpenWrt" };
+        return { htmode: "HE160", htbsscoex: 0, ssid: "ImmortalWrt-6G" };
     }
 }
 

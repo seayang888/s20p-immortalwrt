@@ -369,7 +369,7 @@ jobs:
           mkdir -p dist
           cp "$OUT"/*initramfs-kernel.bin "$OUT"/*sysupgrade.bin "$OUT"/*.manifest "$OUT"/sha256sums dist/
           (cd dist && sha256sum *.bin > SHA256SUMS.txt && cat SHA256SUMS.txt)
-          notes="CLX-S20P（MT7986A）ImmortalWrt 25.12 构建产物，Linux 6.12${KV}，闭源无线驱动 mt_wifi 7.6.7.3（mt7986-fw-20260601），ROOTFS_PARTSIZE=${ROOTFS_PARTSIZE}，与 s20p-uboot v1.6 的 FIP/4G GPT 布局兼容。预装常用 kmod + LuCI（简体中文）+ Pulse（默认）/Cream/Rose 主题 + 挂载点（block-mount）/磁盘管理（luci-app-diskman）/终端（ttyd + luci-app-ttyd，菜单在“系统→终端”）/重启（luci-mod-system）；默认 LAN IP 192.168.8.1/24，默认登录密码 password，默认开启 2.4G/5G 无线（SSID OpenWrt，无密码）。内存验证包为 initramfs-kernel.bin（RAM 启动验证，不写 eMMC），刷机固件为 squashfs-sysupgrade.bin。源码仓库：${GITHUB_REPOSITORY}，提交：${GITHUB_SHA}"
+          notes="CLX-S20P（MT7986A）ImmortalWrt 25.12 构建产物，Linux 6.12${KV}，闭源无线驱动 mt_wifi 7.6.7.3（mt7986-fw-20260601），ROOTFS_PARTSIZE=${ROOTFS_PARTSIZE}，与 s20p-uboot v1.6 的 FIP/4G GPT 布局兼容。预装常用 kmod + LuCI（简体中文）+ Pulse（默认）/Cream/Rose 主题 + 挂载点（block-mount）/磁盘管理（luci-app-diskman）/终端（ttyd + luci-app-ttyd，菜单在“系统→终端”）/重启（luci-mod-system）；默认 LAN IP 192.168.8.1/24，默认登录密码 password，默认开启 2.4G/5G 无线（SSID ImmortalWrt-2.4G / ImmortalWrt-5G，无密码）。内存验证包为 initramfs-kernel.bin（RAM 启动验证，不写 eMMC），刷机固件为 squashfs-sysupgrade.bin。源码仓库：${GITHUB_REPOSITORY}，提交：${GITHUB_SHA}"
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" dist/* --clobber
           else
