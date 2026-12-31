@@ -94,6 +94,7 @@ jobs:
           CONFIG_PACKAGE_ttyd=y
           # ---- 闭源无线驱动：MTK mt_wifi 7.6.7.3 + mtwifi-cfg ----
           CONFIG_PACKAGE_kmod-mt_wifi=y
+          CONFIG_PACKAGE_kmod-warp=y
           CONFIG_PACKAGE_wifi-dats=y
           CONFIG_PACKAGE_mtwifi-cfg-ucode=y
           CONFIG_PACKAGE_luci-app-mtwifi-cfg=y
@@ -192,6 +193,7 @@ jobs:
 
           # 从仓库自带的 MT7986 AX6000 参考配置提取闭源驱动必需项
           grep -E '^CONFIG_MTK_' /tmp/mt7986-ax6000.config >> .config
+          grep -E '^CONFIG_(WARP_|WED_|CONNINFRA_)' /tmp/mt7986-ax6000.config >> .config
           grep -E '^CONFIG_(first_card|first_card_name|second_card|third_card|WIFI_NORMAL_SETTING|WIFI_QUICK_SETTING)=' /tmp/mt7986-ax6000.config >> .config
           # 确保使用 MT7986 的 l1/l2 dat 与 AX6000 SKU
           sed -i 's/^CONFIG_first_card_name=.*$/CONFIG_first_card_name="MT7986"/' .config
@@ -210,6 +212,12 @@ jobs:
           grep -q '^CONFIG_MTK_MT_WIFI_DRIVER_VERSION_7673=y' .config || { echo "::error::未选中 mt_wifi 7.6.7.3"; exit 1; }
           grep -q '^CONFIG_first_card_name="MT7986"' .config || { echo "::error::wifi-dats 第一张卡不是 MT7986"; exit 1; }
           grep -q '^CONFIG_MTK_WIFI_SKU_TYPE="AX6000"' .config || { echo "::error::wifi-dats SKU 不是 AX6000"; exit 1; }
+          grep -q '^CONFIG_PACKAGE_kmod-warp=y' .config || { echo "::error::kmod-warp 未启用"; exit 1; }
+          grep -q '^CONFIG_WARP_CHIPSET="mt7986"' .config || { echo "::error::WARP_CHIPSET 不是 mt7986"; exit 1; }
+          grep -q '^CONFIG_WARP_VERSION=2' .config || { echo "::error::WARP_VERSION 不是 2"; exit 1; }
+          grep -q '^CONFIG_WED_HW_RRO_SUPPORT=y' .config || { echo "::error::WED_HW_RRO_SUPPORT 未启用"; exit 1; }
+          grep -q '^CONFIG_CONNINFRA_AUTO_UP=y' .config || { echo "::error::CONNINFRA_AUTO_UP 未启用"; exit 1; }
+          grep -q '^CONFIG_CONNINFRA_EMI_SUPPORT=y' .config || { echo "::error::CONNINFRA_EMI_SUPPORT 未启用"; exit 1; }
           for p in mtwifi-cfg-ucode luci-app-mtwifi-cfg luci-i18n-mtwifi-cfg-zh-cn wifi-dats; do
             grep -q "^CONFIG_PACKAGE_$p=y" .config || { echo "::error::缺少闭源无线包 $p"; exit 1; }
           done
@@ -247,7 +255,7 @@ jobs:
           grep -iE 'mt79|mt76|wifi|mtwifi|dats' "$MAN" || echo "(无)"
 
           echo "=== 门禁 1：manifest 必须包含闭源 mt_wifi 链路 ==="
-          for p in kmod-mt_wifi wifi-dats mtwifi-cfg-ucode luci-app-mtwifi-cfg luci-i18n-mtwifi-cfg-zh-cn; do
+          for p in kmod-mt_wifi wifi-dats mtwifi-cfg-ucode luci-app-mtwifi-cfg luci-i18n-mtwifi-cfg-zh-cn kmod-warp kmod-conninfra kmod-mediatek_hnat; do
             grep -qE "^$p([[:space:]]|$)" "$MAN" || { echo "::error::manifest 缺 $p"; exit 1; }
             echo "OK: $p"
           done
