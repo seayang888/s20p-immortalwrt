@@ -1,0 +1,36 @@
+#!/bin/sh
+# CLX-S20P first-boot defaults
+# Includes LuCI plugins: block-mount / luci-app-diskman / ttyd
+# Includes themes: Pulse (default), Cream, Rose
+
+# root / LuCI password: password (SHA-256 crypt)
+if [ -f /etc/shadow ]; then
+    sed -i 's|^root:[^:]*:|root:$5$s20proot$SjlaR0JH5PeMCA5cbzQn8baLrYxBmrwZtt9W3e77Aj5:|' /etc/shadow
+    chmod 600 /etc/shadow
+fi
+
+# hostname 与 s20p-openwrt 固件保持一致
+uci -q set system.@system[0].hostname='OpenWrt'
+uci -q commit system
+
+# default LAN IP（必须带 /24，否则 netifd 会按 /32 处理导致无路由、DHCP 不生效）
+uci -q set network.lan.ipaddr='192.168.8.1/24'
+uci -q delete network.lan.netmask 2>/dev/null || true
+uci -q commit network
+
+# enable all wireless interfaces
+for s in $(uci show wireless 2>/dev/null | sed -n 's/^wireless\.\([^.=]*\)=wifi-iface$/\1/p'); do
+    uci -q set wireless.$s.disabled='0'
+done
+uci -q commit wireless
+
+# Pulse / Cream / Rose as available LuCI themes, Pulse remains default
+[ -e /etc/config/luci ] || touch /etc/config/luci
+uci -q set luci.themes.Pulse='/luci-static/pulse'
+uci -q set luci.themes.Cream='/luci-static/cream'
+uci -q set luci.themes.Rose='/luci-static/cream-rose'
+uci -q set luci.main.mediaurlbase='/luci-static/pulse'
+uci -q commit luci
+
+rm -f /tmp/luci-indexcache* 2>/dev/null
+exit 0
