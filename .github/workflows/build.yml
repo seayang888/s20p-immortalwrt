@@ -95,6 +95,8 @@ jobs:
           # ---- 闭源无线驱动：MTK mt_wifi 7.6.7.3 + mtwifi-cfg ----
           CONFIG_PACKAGE_kmod-mt_wifi=y
           CONFIG_PACKAGE_kmod-warp=y
+          CONFIG_PACKAGE_kmod-mediatek_hnat=y
+          CONFIG_PACKAGE_kmod-conninfra=y
           CONFIG_PACKAGE_wifi-dats=y
           CONFIG_PACKAGE_mtwifi-cfg-ucode=y
           CONFIG_PACKAGE_luci-app-mtwifi-cfg=y
@@ -218,6 +220,8 @@ jobs:
           grep -q '^CONFIG_WED_HW_RRO_SUPPORT=y' .config || { echo "::error::WED_HW_RRO_SUPPORT 未启用"; exit 1; }
           grep -q '^CONFIG_CONNINFRA_AUTO_UP=y' .config || { echo "::error::CONNINFRA_AUTO_UP 未启用"; exit 1; }
           grep -q '^CONFIG_CONNINFRA_EMI_SUPPORT=y' .config || { echo "::error::CONNINFRA_EMI_SUPPORT 未启用"; exit 1; }
+          grep -q '^CONFIG_PACKAGE_kmod-mediatek_hnat=y' .config || { echo "::error::kmod-mediatek_hnat 未启用"; exit 1; }
+          grep -q '^CONFIG_PACKAGE_kmod-conninfra=y' .config || { echo "::error::kmod-conninfra 未启用"; exit 1; }
           for p in mtwifi-cfg-ucode luci-app-mtwifi-cfg luci-i18n-mtwifi-cfg-zh-cn wifi-dats; do
             grep -q "^CONFIG_PACKAGE_$p=y" .config || { echo "::error::缺少闭源无线包 $p"; exit 1; }
           done
@@ -241,7 +245,41 @@ jobs:
         run: make -j"$(( $(nproc) + 1 ))" download V=s
 
       - name: 编译
-        run: make -j"$(( $(nproc) + 1 ))" V=s
+        run: |
+          set -o pipefail
+          make -j"$(( $(nproc) + 1 ))" V=s 2>&1 | tee /tmp/build.log
+
+      - name: 编译失败摘要
+        if: failure()
+        run: |
+          if [ -f /tmp/build.log ]; then
+            echo "=== 关键错误 ==="
+            grep -nE 'error:|ERROR:|Error [0-9]+|failed to build|\*\*\* \[|undefined reference' /tmp/build.log | tail -80 || true
+            echo "=== 末尾 50 行 ==="
+            tail -50 /tmp/build.log || true
+            grep -E 'error:|ERROR:|Error [0-9]+|failed to build' /tmp/build.log | tail -10 | while IFS= read -r line; do
+              safe=$(printf '%s' "$line" | tr '\n' ' ' | sed 's/%/%25/g')
+              echo "::error::$safe"
+            done
+          else
+            echo "::error::未找到 /tmp/build.log"
+          fi
+
+      - name: 上传失败编译日志
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-failed-${{ github.run_number }}
+          path: /tmp/build.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: 保存 ccache（含失败构建）
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.ccache
+          key: ccache-immortalwrt-25.12-${{ github.run_number }}-${{ github.sha }}
 
       - name: 收集产物与校验
         run: |
