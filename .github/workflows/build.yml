@@ -193,8 +193,8 @@ jobs:
           CONFIG_PACKAGE_kmod-thermal=y
           EOF
 
-          # 从仓库自带的 MT7986 AX6000 参考配置提取闭源驱动必需项
-          grep -E '^CONFIG_MTK_' /tmp/mt7986-ax6000.config >> .config
+          # 从仓库自带的 MT7986 AX6000 参考配置提取闭源驱动必需项（同时保留显式关闭项）
+          grep -E '^(# )?CONFIG_MTK_' /tmp/mt7986-ax6000.config >> .config
           grep -E '^CONFIG_(WARP_|WED_|CONNINFRA_)' /tmp/mt7986-ax6000.config >> .config
           grep -E '^CONFIG_(first_card|first_card_name|second_card|third_card|WIFI_NORMAL_SETTING|WIFI_QUICK_SETTING)=' /tmp/mt7986-ax6000.config >> .config
           # 确保使用 MT7986 的 l1/l2 dat 与 AX6000 SKU
@@ -222,6 +222,9 @@ jobs:
           grep -q '^CONFIG_CONNINFRA_EMI_SUPPORT=y' .config || { echo "::error::CONNINFRA_EMI_SUPPORT 未启用"; exit 1; }
           grep -q '^CONFIG_PACKAGE_kmod-mediatek_hnat=y' .config || { echo "::error::kmod-mediatek_hnat 未启用"; exit 1; }
           grep -q '^CONFIG_PACKAGE_kmod-conninfra=y' .config || { echo "::error::kmod-conninfra 未启用"; exit 1; }
+          for s in MTK_PRE_CAL_TRX_SET1_SUPPORT MTK_PRE_CAL_TRX_SET2_SUPPORT MTK_RLM_CAL_CACHE_SUPPORT MTK_MULTI_PROFILE_SUPPORT; do
+            grep -q "^# CONFIG_${s} is not set" .config || { echo "::error::$s 应保持关闭（参考 defconfig）"; exit 1; }
+          done
           for p in mtwifi-cfg-ucode luci-app-mtwifi-cfg luci-i18n-mtwifi-cfg-zh-cn wifi-dats; do
             grep -q "^CONFIG_PACKAGE_$p=y" .config || { echo "::error::缺少闭源无线包 $p"; exit 1; }
           done
