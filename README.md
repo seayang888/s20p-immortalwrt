@@ -1,3 +1,15 @@
+# CLX-S20P ImmortalWrt 25.12（闭源 mt_wifi）
+
+本仓库用于构建 **CLX-S20P**（MT7986A / 2GB RAM / 128GB eMMC / 2×2.5G + 5×1G / Wi-Fi 6）的 ImmortalWrt 25.12 固件，无线采用闭源 **MTK `mt_wifi 7.6.7.3` + `mtwifi-cfg`**。
+
+- **刷机教程（含 U-Boot / 4G GPT 下载链接）**：[FLASHING.md](FLASHING.md)
+- **固件 Releases**：<https://github.com/seayang888/s20p-immortalwrt/releases>
+- **U-Boot / GPT 仓库**：<https://github.com/seayang888/s20p-uboot>
+
+> 仅适用于 CLX-S20P；不能刷到 S20L / S20M。首次从原厂迁移需先备份，并按 `FLASHING.md` 写入 U-Boot FIP 和 4G GPT。
+
+---
+
 # ImmortalWrt - MT798x
 
 ```
